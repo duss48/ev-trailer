@@ -1,0 +1,19 @@
+{
+  "name": "EV Trailer",
+  "short_name": "EV Trailer",
+  "description": "DC fast chargers in Canada and the United States for people towing a trailer.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#0f1419",
+  "theme_color": "#1a2332",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

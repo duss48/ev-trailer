@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-title" content="EV Trailer">
+<meta name="theme-color" content="#1a2332">
 <title>EV Trailer</title>
-<link rel="icon" href="ev-trailer-logo.png" type="image/png">
-<link rel="apple-touch-icon" href="ev-trailer-logo.png">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="apple-touch-icon.png" type="image/png" sizes="180x180">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -20,7 +22,7 @@
   --radius:12px; --font:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif; --base:18px;
 }
 *{box-sizing:border-box} html,body{min-height:100%;margin:0}
-body{font-family:var(--font);font-size:var(--base);line-height:1.45;color:var(--text);background:var(--bg);display:flex;flex-direction:column}
+body{font-family:var(--font);font-size:var(--base);line-height:1.45;color:var(--text);background:var(--bg);display:flex;flex-direction:column;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer;border:2px solid var(--border);background:var(--panel);color:var(--text);border-radius:10px;padding:.55rem .85rem;min-height:44px}
 button:active{transform:scale(.98)}
@@ -30,7 +32,8 @@ button.color-yellow{background:var(--yellow);border-color:#b38a00;color:#111}
 button.color-green{background:var(--green);border-color:#147a3f;color:#fff}
 button:disabled{opacity:.55;cursor:wait}
 #topbar,#searchbar,#settings{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.55rem .75rem;border-bottom:2px solid var(--border);z-index:1000}
-#topbar{background:var(--panel)} #searchbar{background:#121821;z-index:999}
+#topbar{background:var(--panel);padding-top:calc(.55rem + env(safe-area-inset-top));padding-left:calc(.75rem + env(safe-area-inset-left));padding-right:calc(.75rem + env(safe-area-inset-right))}
+#searchbar{background:#121821;z-index:999}
 #settings{background:#0f1419;display:none;align-items:flex-end}
 #settings.open{display:flex}
 #topbar h1{font-size:1.15rem;margin:0 .5rem 0 0;font-weight:700}
@@ -54,7 +57,8 @@ button:disabled{opacity:.55;cursor:wait}
 #route-summary .muted{color:var(--muted);font-weight:400;font-size:.95rem}
 #main{flex:0 0 auto;width:100%;display:block;position:relative}
 #map-stage{position:relative;flex:0 0 auto;width:100%;max-width:100%}
-#map{width:100%;height:75vh;height:75dvh;background:#0c1218;touch-action:none}
+#map{width:100%;height:100%;min-height:0;background:#0c1218;touch-action:none}
+#map-stage{height:calc(100dvh - var(--header-space, 4.8rem) - var(--tripbar-space, 16rem));min-height:0}
 #detour-panel{display:none;width:100%;max-height:70dvh;background:var(--panel);border-top:2px solid var(--border);overflow:auto;flex-direction:column}
 #detour-panel.show{display:flex}
 #detour-panel header{position:sticky;top:0;background:var(--panel);border-bottom:2px solid var(--border);padding:.65rem .75rem;z-index:2}
@@ -165,31 +169,93 @@ button:disabled{opacity:.55;cursor:wait}
 #charger-form .toggle{font-size:1.25rem;min-height:64px}
 #charger-form button{width:100%;font-size:1.35rem;min-height:64px;margin-top:.45rem}
 #cf-msg{color:#ffb4b4;font-weight:700;font-size:1.15rem;min-height:1.4em}
+#trip-filter{position:fixed;left:0;right:0;bottom:0;z-index:1300;background:#121821;border-top:2px solid var(--border);padding:.4rem .6rem calc(.45rem + env(safe-area-inset-bottom));padding-left:calc(.6rem + env(safe-area-inset-left));padding-right:calc(.6rem + env(safe-area-inset-right));display:flex;flex-direction:column;gap:.35rem}
+#trip-filter #dest-suggest{top:auto;bottom:calc(100% + 4px)}
+#trip-filter #searchbar,#trip-filter #legend{border:none;padding:.15rem 0;background:transparent}
+#trip-filter #searchbar select{width:auto;min-width:6.5rem;flex:0 1 auto}
+#trip-filter #dest-wrap{flex:1 1 12rem;min-width:0}
+#trip-filter .swatch{padding:.25rem .5rem}
+@media (max-width:720px){
+  #trip-filter #counts{display:none}
+  #trip-filter .preset-row button{padding:.35rem .55rem}
+  #topbar #status{flex:1 1 100%;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+.active-range{margin:0;font-weight:700;font-size:1.08rem;color:#cde4ff}
+#offline-badge{display:none;background:#3d3410;color:#ffe08a;border:2px solid #e6b800;border-radius:999px;padding:.15rem .55rem;font-weight:700}
+#offline-badge.show{display:inline-block}
+.preset-row{display:flex;flex-wrap:wrap;gap:.35rem}
+.preset-row button{min-height:44px}
+.range-slider{width:100%;accent-color:#2f6fed;min-height:44px}
+#settings.open{position:fixed;left:max(.5rem, env(safe-area-inset-left));right:max(.5rem, env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + .6rem);bottom:calc(var(--tripbar-space, 13rem) + .4rem);z-index:2500;overflow:auto;border:2px solid var(--border);border-radius:16px;align-items:flex-end;align-content:flex-start}
+.google-legs{display:flex;flex-wrap:wrap;gap:.4rem}
+.google-legs a{display:inline-flex;align-items:center;justify-content:center;padding:.45rem .7rem;min-height:44px;border-radius:10px;background:#3d5a40;border:2px solid #2d4530;color:#fff;font-weight:700;text-decoration:none}
+.popup-links a.apple,.popup-links button.tesla{background:#243044;border-color:#3a4a5f;color:#fff}
+.stop-actions{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.45rem}
+.stop-actions a,.stop-actions button{flex:1 1 30%;min-height:44px;font-weight:700;text-align:center;text-decoration:none;color:#fff;background:#243044;border:2px solid var(--border);border-radius:10px}
+.stall-box{margin-top:.75rem;border-top:2px solid var(--border);padding-top:.65rem}
+.stall-box h3{margin:.2rem 0 .4rem;font-size:1.05rem}
+.stall-box label{display:block;font-weight:700;margin:.35rem 0 .15rem}
+.stall-box input,.stall-box select{width:100%;min-height:44px;background:#0f1419;color:var(--text);border:2px solid var(--border);border-radius:10px;padding:.4rem .55rem}
+.stall-list{margin:.45rem 0 0;padding:0;list-style:none}
+.stall-list li{border:2px solid var(--border);border-radius:10px;padding:.45rem .55rem;margin:.35rem 0;background:#121821}
+#stall-json{width:100%;min-height:140px;background:#0f1419;color:var(--text);border:2px solid var(--border);border-radius:10px;padding:.55rem}
+#below{padding-bottom:calc(var(--tripbar-space, 13rem) + .75rem)}
 
 </style>
 </head>
 <body>
+<header id="topbar">
+  <h1>EV Trailer</h1>
+  <span id="offline-badge">Offline. Saved chargers are still available.</span>
+  <button type="button" id="btn-locate" class="primary">Locate me</button>
+  <span class="grow"></span>
+  <span id="status">Loading…</span>
+</header>
 <div id="map-stage">
   <div id="pick-banner"></div>
   <div id="map" role="application" aria-label="Charger map"></div>
 </div>
-<div id="addbar">
-  <input type="text" id="add-address" placeholder="Address for a new charger" autocomplete="street-address" enterkeyhint="search">
-  <button type="button" id="btn-add-charger" class="primary">Add charger</button>
-  <p id="add-msg"></p>
+<div id="trip-filter">
+  <div id="searchbar">
+    <div id="dest-wrap">
+      <input type="text" id="dest-input" placeholder="Destination city or address" autocomplete="off" enterkeyhint="search" aria-autocomplete="list" aria-controls="dest-suggest">
+      <ul id="dest-suggest" hidden></ul>
+    </div>
+    <button type="button" id="btn-route" class="primary">Plan trip</button>
+    <button type="button" id="btn-dest-map">Tap map</button>
+    <button type="button" id="btn-clear-route" disabled>Clear route</button>
+    <label class="toggle" for="quick-towing"><input type="checkbox" id="quick-towing"> Towing</label>
+    <label for="corridor-km">Near route</label>
+    <select id="corridor-km"><option value="2">2 km</option><option value="5" selected>5 km</option><option value="10">10 km</option><option value="20">20 km</option></select>
+  </div>
+  <p id="active-range" class="active-range">Active stop-by range: 100 km</p>
+  <div id="legend">
+    <strong>Show:</strong>
+    <label class="swatch"><input type="checkbox" id="f-blue" checked><span class="dot blue"></span> Regular</label>
+    <label class="swatch"><input type="checkbox" id="f-yellow" checked><span class="dot yellow"></span> Fits trailer</label>
+    <label class="swatch"><input type="checkbox" id="f-green" checked><span class="dot green"></span> Trailer charger</label>
+    <label class="swatch" for="f-country">Region
+      <select id="f-country" style="min-height:36px;background:#0f1419;color:var(--text);border:2px solid var(--border);border-radius:10px;padding:.25rem .45rem">
+        <option value="all">Canada and US</option>
+        <option value="CA">Canada only</option>
+        <option value="US">United States only</option>
+      </select>
+    </label>
+    <span id="counts"></span>
+  </div>
+  <div class="preset-row">
+    <button type="button" id="btn-settings">Range settings</button>
+    <button type="button" id="btn-refresh">Refresh data</button>
+    <button type="button" id="btn-export">Export</button>
+    <button type="button" id="btn-import">Import</button>
+    <button type="button" id="btn-stalls">Stall reports</button>
+    <button type="button" id="btn-a-minus">A-</button>
+    <button type="button" id="btn-a-plus">A+</button>
+  </div>
+  <div id="google-legs" class="google-legs"></div>
 </div>
-<div id="topbar">
-  <h1>DC chargers 50 kW+ · Canada &amp; US</h1>
-  <button type="button" id="btn-locate" class="primary">Locate me</button>
-  <button type="button" id="btn-settings">Range settings</button>
-  <button type="button" id="btn-refresh">Refresh data</button>
-  <button type="button" id="btn-export">Export</button>
-  <button type="button" id="btn-import">Import</button>
-  <button type="button" id="btn-a-minus">A-</button>
-  <button type="button" id="btn-a-plus">A+</button>
-  <span class="grow"></span>
-  <span id="status">Loading…</span>
-</div>
+<div id="below">
+<div id="route-summary"></div>
 <div id="settings" aria-label="Range settings">
   <div class="field"><label for="set-kwh">Usable battery (kWh)</label><input type="number" id="set-kwh" min="10" max="200" step="1"></div>
   <div class="field"><label for="set-pct">Current battery %</label><input type="number" id="set-pct" min="1" max="100" step="1"></div>
@@ -198,22 +264,33 @@ button:disabled{opacity:.55;cursor:wait}
   <div class="field"><label for="set-reserve">Arrive with reserve %</label><input type="number" id="set-reserve" min="0" max="40" step="1"></div>
   <div class="field field-large"><label for="set-tow-range">Towing range (km per charge)</label><input type="number" id="set-tow-range" min="30" max="600" step="5" inputmode="numeric"></div>
   <div class="field field-large"><label for="set-trailer-extra">Max extra minutes for a trailer charger</label><input type="number" id="set-trailer-extra" min="0" max="180" step="1" inputmode="numeric"></div>
+  <div class="field field-large">
+    <label for="set-winter">Cold weather range reduction <span id="set-winter-val">0%</span></label>
+    <input class="range-slider" type="range" id="set-winter" min="0" max="45" step="1" value="0">
+    <div class="preset-row">
+      <button type="button" data-winter="0">Mild</button>
+      <button type="button" data-winter="20">Freezing -10°C</button>
+      <button type="button" data-winter="35">Deep cold -25°C</button>
+    </div>
+  </div>
+  <div class="field field-large">
+    <label for="set-elev">Hills and elevation <span id="set-elev-val">Flat 0%</span></label>
+    <input class="range-slider" type="range" id="set-elev" min="0" max="30" step="1" value="0">
+    <div class="preset-row">
+      <button type="button" data-elev="0">Flat</button>
+      <button type="button" data-elev="8">Rolling</button>
+      <button type="button" data-elev="18">Mountainous</button>
+    </div>
+  </div>
+  <p id="active-range-settings" class="active-range">Active stop-by range: 100 km</p>
   <label class="toggle"><input type="checkbox" id="set-towing"> Towing trailer</label>
   <button type="button" id="btn-settings-save" class="primary">Save settings</button>
   <button type="button" id="btn-settings-close">Close</button>
 </div>
-<div id="searchbar">
-  <div id="dest-wrap">
-    <input type="text" id="dest-input" placeholder="Destination city or address" autocomplete="off" enterkeyhint="search" aria-autocomplete="list" aria-controls="dest-suggest">
-    <ul id="dest-suggest" hidden></ul>
-  </div>
-  <button type="button" id="btn-route" class="primary">Plan trip</button>
-  <button type="button" id="btn-dest-map">Tap map</button>
-  <button type="button" id="btn-clear-route" disabled>Clear route</button>
-  <label for="corridor-km">Near route</label>
-  <select id="corridor-km"><option value="2">2 km</option><option value="5" selected>5 km</option><option value="10">10 km</option><option value="20">20 km</option></select>
-  <a id="btn-google-dir" href="#" target="_blank" rel="noopener noreferrer" style="display:none;padding:.55rem .85rem;min-height:44px;border-radius:10px;background:#3d5a40;border:2px solid #2d4530;color:#fff;font-weight:700;text-decoration:none">Google Directions</a>
-  <div id="route-summary"></div>
+<div id="addbar">
+  <input type="text" id="add-address" placeholder="Address for a new charger" autocomplete="street-address" enterkeyhint="search">
+  <button type="button" id="btn-add-charger" class="primary">Add charger</button>
+  <p id="add-msg"></p>
 </div>
 <div id="main">
   <aside id="detour-panel" aria-label="Chargers along route">
@@ -223,7 +300,7 @@ button:disabled{opacity:.55;cursor:wait}
         <label class="swatch"><input type="checkbox" id="d-blue" checked><span class="dot blue"></span> Blue</label>
         <label class="swatch"><input type="checkbox" id="d-yellow" checked><span class="dot yellow"></span> Yellow</label>
         <label class="swatch"><input type="checkbox" id="d-green" checked><span class="dot green"></span> Green</label>
-        <label class="swatch"><input type="checkbox" id="d-trailer-ok"> Trailer OK only</label>
+        <label class="swatch"><input type="checkbox" id="d-trailer-ok"> Trailer friendly only</label>
         <label class="swatch"><input type="checkbox" id="d-reachable-only"> Reachable only</label>
       </div>
       <div id="detour-status" class="popup-meta"></div>
@@ -243,21 +320,8 @@ button:disabled{opacity:.55;cursor:wait}
   <p id="steps-summary"></p>
   <p id="steps-error"></p>
   <ol id="steps-list"></ol>
-  <a id="steps-google" href="#" target="_blank" rel="noopener noreferrer" hidden>Open in Google Maps</a>
+  <div id="steps-google-legs" class="google-legs"></div>
 </section>
-<div id="legend">
-  <strong>Show:</strong>
-  <label class="swatch"><input type="checkbox" id="f-blue" checked><span class="dot blue"></span> Blue = regular</label>
-  <label class="swatch"><input type="checkbox" id="f-yellow" checked><span class="dot yellow"></span> Yellow = fits trailer</label>
-  <label class="swatch"><input type="checkbox" id="f-green" checked><span class="dot green"></span> Green = trailer charger (your tag or a listed source)</label>
-  <label class="swatch" for="f-country">Region
-    <select id="f-country" style="min-height:36px;background:#0f1419;color:var(--text);border:2px solid var(--border);border-radius:10px;padding:.25rem .45rem">
-      <option value="all">Canada &amp; US</option>
-      <option value="CA">Canada only</option>
-      <option value="US">United States only</option>
-    </select>
-  </label>
-  <span id="counts"></span>
 </div>
 <div id="charger-form" hidden>
   <div class="card" role="dialog" aria-labelledby="charger-form-title">
@@ -310,9 +374,23 @@ const DEFAULT_SETTINGS = {
   towing: false,
   reservePct: 10,
   towRangeKm: 100,
-  trailerExtraMin: 20
+  trailerExtraMin: 20,
+  winterLossPct: 0,
+  elevationLossPct: 0
 };
 const RANGE_BUFFER = 0.05;
+const GOOGLE_WAYPOINT_CAP = 9;
+const PLUG_BY_ID = {2:'CHAdeMO', 27:'NACS', 30:'Tesla', 32:'CCS', 33:'CCS', 1044:'CHAdeMO'};
+const PLUG_ORDER = ['NACS','CCS','CHAdeMO','Tesla'];
+const OPERATOR_FALLBACK = {
+  5:'ChargePoint', 9:'Blink Charging', 15:'eVgo Network', 23:'Tesla (Tesla-only charging)',
+  59:'Shell Recharge Solutions (US)', 74:'FastNed', 89:'flo', 90:'Circuit Electrique',
+  3318:'Electrify America', 3375:'Petro-Canada', 3385:'BC Hydro', 3400:'Electrify Canada',
+  3416:'IVY', 3488:'Jule', 3493:'SWTCH - Charge Everywhere', 3510:'Circle K',
+  3534:'Tesla (including non-tesla)', 3607:'Rivian Adventure Network', 3831:'IONNA', 3881:'Irving Oil'
+};
+const TRAILER_FIELDS = ['trailerFriendlySource','trailerFriendlyStalls','trailerFriendlySciId','trailerFriendlySciName','trailerFriendlyCeName','trailerFriendlyCePin','trailerFriendlyCePorts','trailerFriendlyOcmNote'];
+let operatorNames = Object.assign({}, OPERATOR_FALLBACK);
 const REGULAR_STOP_LABEL = 'Regular charger (no trailer pull-through found)';
 
 let map, markersLayer, soloLayer, markerById = new Map(), stationById = new Map();
@@ -370,7 +448,7 @@ function getColor(id){
   if(isDataTrailer(getStation(id))) return 'green';
   return 'blue';
 }
-function setFont(px){ fontPx=Math.max(14,Math.min(28,px)); document.documentElement.style.setProperty('--base', fontPx+'px'); localStorage.setItem(FONT_KEY, String(fontPx)); }
+function setFont(px){ fontPx=Math.max(14,Math.min(28,px)); document.documentElement.style.setProperty('--base', fontPx+'px'); localStorage.setItem(FONT_KEY, String(fontPx)); if(typeof fitChrome==='function') fitChrome(); }
 function escapeHtml(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function formatMin(sec){ if(sec==null||!isFinite(sec)) return '—'; const m=Math.round(sec/60); return m<60? (m+' min') : (Math.floor(m/60)+' h '+(m%60)+' min'); }
 function formatKm(m){ if(m==null||!isFinite(m)) return '—'; return (m/1000).toFixed(m>=100000?0:1)+' km'; }
@@ -393,11 +471,68 @@ function trailerInfo(id){
 function consumption(){ return settings.towing ? Number(settings.consTrailer) : Number(settings.consNoTrailer); }
 function energyNowKwh(){ return Number(settings.usableKwh) * Number(settings.batteryPct) / 100; }
 function reserveKwh(){ return Number(settings.usableKwh) * Number(settings.reservePct) / 100; }
-function rangeToEmptyKm(){ const cons=consumption()/100; return cons>0 ? energyNowKwh()/cons : 0; }
-function rangeToReserveKm(){ const cons=consumption()/100; const e=Math.max(0, energyNowKwh()-reserveKwh()); return cons>0 ? e/cons : 0; }
+function clampPct(value, max){
+  const n=Number(value);
+  if(!Number.isFinite(n)) return 0;
+  return Math.min(max, Math.max(0, n));
+}
+function rangeFactor(){
+  return (1-clampPct(settings.winterLossPct, 45)/100) * (1-clampPct(settings.elevationLossPct, 30)/100);
+}
+// One range model for Plan trip and for detour popups.
+// Winter and hills raise the energy used per kilometre.
+// Towing uses the towing-range setting when that is shorter than the battery math.
+function rangeModel(opts){
+  const charged=!!(opts&&opts.charged);
+  const kwh=Math.max(0, Number(settings.usableKwh)||0);
+  const pct=charged ? 100 : clampPct(settings.batteryPct, 100);
+  const reserve=clampPct(settings.reservePct, 40);
+  const cons=consumption();
+  const factor=rangeFactor()||0.0001;
+  const energy=kwh*pct/100;
+  const reserveEnergy=kwh*reserve/100;
+  const usableEnergy=Math.max(0, energy-reserveEnergy);
+  const perKm=cons>0 ? cons/100 : 0;
+  const toEmptyKm=perKm>0 ? (energy/perKm)*factor : 0;
+  const toReserveKm=perKm>0 ? (usableEnergy/perKm)*factor : 0;
+  let hopKm=toReserveKm;
+  if(settings.towing){
+    // The towing range is the kilometres per charge. Battery size and charge
+    // level still cap it when they cannot cover that distance.
+    const stated=towRangeKm()*factor;
+    hopKm=Math.min(toReserveKm, stated);
+  }
+  const stopByKm=Math.max(0, hopKm*(1-RANGE_BUFFER));
+  return {toEmptyKm, toReserveKm, hopKm, stopByKm, factor, pct, cons};
+}
+function planningRange(isFirstLeg){
+  return rangeModel({charged:!isFirstLeg});
+}
+function rangeToEmptyKm(){ return rangeModel().toEmptyKm; }
+function rangeToReserveKm(){ return rangeModel().toReserveKm; }
 function arrivalPctAtKm(distKm){
-  const used = distKm * (consumption()/100);
-  return (energyNowKwh() - used) / Number(settings.usableKwh) * 100;
+  const factor=rangeFactor()||0.0001;
+  const used=distKm*(consumption()/100)/factor;
+  const kwh=Number(settings.usableKwh)||1;
+  return (energyNowKwh()-used)/kwh*100;
+}
+function activeStopByLabel(){
+  return 'Active stop-by range: '+Math.round(rangeModel().hopKm)+' km';
+}
+function updateActiveRange(){
+  const text=activeStopByLabel();
+  const a=document.getElementById('active-range');
+  const b=document.getElementById('active-range-settings');
+  if(a) a.textContent=text;
+  if(b) b.textContent=text;
+  const w=document.getElementById('set-winter-val');
+  const e=document.getElementById('set-elev-val');
+  if(w) w.textContent=Math.round(clampPct(settings.winterLossPct, 45))+'%';
+  if(e){
+    const pct=Math.round(clampPct(settings.elevationLossPct, 30));
+    const name=pct>=18?'Mountainous':pct>=8?'Rolling':'Flat';
+    e.textContent=name+' '+pct+'%';
+  }
 }
 function rangeFlagForPct(pct){
   if(pct == null || !isFinite(pct) || pct < 0) return {cls:'oor', label:'Out of range', short:'Out of range'};
@@ -417,8 +552,12 @@ function hasNote(id){
 function openDB(){
   if(dbPromise) return dbPromise;
   dbPromise=new Promise((resolve,reject)=>{
-    const req=indexedDB.open('chargerMap',1);
-    req.onupgradeneeded=()=>{ const db=req.result; if(!db.objectStoreNames.contains('photos')) db.createObjectStore('photos'); };
+    const req=indexedDB.open('chargerMap',2);
+    req.onupgradeneeded=()=>{
+      const db=req.result;
+      if(!db.objectStoreNames.contains('photos')) db.createObjectStore('photos');
+      if(!db.objectStoreNames.contains('confirmations')) db.createObjectStore('confirmations');
+    };
     req.onsuccess=()=>resolve(req.result);
     req.onerror=()=>reject(req.error);
   });
@@ -464,6 +603,105 @@ async function idbAllPhotos(){
     };
     req.onerror=()=>reject(req.error);
   });
+}
+function confirmationId(rec){
+  if(rec&&rec.id) return String(rec.id);
+  return [rec&&rec.stationId||'', rec&&rec.stall||'', rec&&rec.date||'', rec&&rec.updatedAt||''].join('|');
+}
+function mergeConfirmations(existing, incoming){
+  const map=new Map();
+  for(const rec of existing||[]){
+    if(!rec||!rec.stationId) continue;
+    const id=confirmationId(rec);
+    map.set(id, Object.assign({id}, rec));
+  }
+  for(const raw of incoming||[]){
+    if(!raw||!raw.stationId) continue;
+    const rec=Object.assign({}, raw);
+    rec.id=confirmationId(rec);
+    const prev=map.get(rec.id);
+    if(!prev){ map.set(rec.id, rec); continue; }
+    const prevT=Date.parse(prev.updatedAt||prev.date||'')||0;
+    const nextT=Date.parse(rec.updatedAt||rec.date||'')||0;
+    if(nextT>prevT) map.set(rec.id, Object.assign({}, prev, rec, {id:rec.id}));
+  }
+  return [...map.values()];
+}
+async function idbAllConfirmations(){
+  const db=await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('confirmations','readonly');
+    const req=tx.objectStore('confirmations').openCursor();
+    const out=[];
+    req.onsuccess=()=>{
+      const cur=req.result;
+      if(cur){ out.push(cur.value); cur.continue(); }
+      else resolve(out);
+    };
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function idbReplaceConfirmations(list){
+  const db=await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('confirmations','readwrite');
+    const store=tx.objectStore('confirmations');
+    store.clear();
+    for(const rec of list) store.put(rec, rec.id);
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error);
+  });
+}
+function stallPhrase(rec){
+  const stall=rec.stall||'?';
+  if(rec.fit==='no') return 'Did not fit in stall '+stall;
+  if(rec.fit==='tight') return 'Tight fit in stall '+stall;
+  return rec.note||('I fit in stall '+stall);
+}
+async function fillStallList(id){
+  const box=document.querySelector(`[data-stall-list="${CSS.escape(id)}"]`);
+  if(!box) return;
+  try{
+    const all=await idbAllConfirmations();
+    const rows=all.filter(r=>r.stationId===id).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
+    box.innerHTML=rows.map(r=>{
+      const length=r.trailerLength!=null&&r.trailerLength!=='' ? ' · '+r.trailerLength+' ft' : '';
+      return `<li><strong>${escapeHtml(stallPhrase(r))}</strong><div>${escapeHtml(r.date||'')}${escapeHtml(length)}</div></li>`;
+    }).join('');
+  }catch(_){ box.innerHTML=''; }
+}
+async function saveStallFromPopup(id){
+  const stallEl=document.querySelector(`[data-stall-num="${CSS.escape(id)}"]`);
+  const lenEl=document.querySelector(`[data-stall-len="${CSS.escape(id)}"]`);
+  const fitEl=document.querySelector(`[data-stall-fit="${CSS.escape(id)}"]`);
+  const dateEl=document.querySelector(`[data-stall-date="${CSS.escape(id)}"]`);
+  const stall=String(stallEl&&stallEl.value||'').trim();
+  const fit=fitEl&&fitEl.value||'fit';
+  const date=dateEl&&dateEl.value||new Date().toISOString().slice(0,10);
+  const lengthRaw=lenEl&&lenEl.value;
+  const rec={
+    id:[id, stall||'stall', date, new Date().toISOString()].join('|'),
+    stationId:id,
+    stall:stall||'?',
+    trailerLength:lengthRaw===''||lengthRaw==null?null:Number(lengthRaw),
+    fit,
+    date,
+    updatedAt:new Date().toISOString()
+  };
+  rec.note=stallPhrase(rec);
+  const merged=mergeConfirmations(await idbAllConfirmations(), [rec]);
+  await idbReplaceConfirmations(merged);
+  await fillStallList(id);
+  showCopyToast('Stall report saved on this phone');
+}
+async function stallExportObject(){
+  return {version:1, kind:'ev-trailer-stall-reports', exportedAt:new Date().toISOString(), confirmations:await idbAllConfirmations()};
+}
+async function importStallRecords(incoming){
+  const list=Array.isArray(incoming)?incoming:(incoming&&incoming.confirmations)||[];
+  const merged=mergeConfirmations(await idbAllConfirmations(), list);
+  await idbReplaceConfirmations(merged);
+  return merged.length;
 }
 function resizeImageToJpeg(file, maxDim=800, quality=0.82){
   return new Promise((resolve,reject)=>{
@@ -769,6 +1007,7 @@ function dedupeStations(list){
       return ((ma?+ma[1]:1e15)-(mb?+mb[1]:1e15))||String(a.id).localeCompare(String(b.id));
     });
     const keep=Object.assign({}, group[0]); keep._mergedIds=[keep.id];
+    keep.plugs=orderPlugs([].concat(keep.plugs||[]));
     for(let k=1;k<group.length;k++){
       const other=group[k];
       keep.kw=Math.max(+keep.kw||0,+other.kw||0);
@@ -776,7 +1015,10 @@ function dedupeStations(list){
       if(completeness(other)>completeness(keep)){ keep.address=other.address||keep.address; keep.city=other.city||keep.city; keep.name=other.name||keep.name; }
       if((!keep.network||/unknown/i.test(keep.network))&&other.network) keep.network=other.network;
       for(const mid of (other._mergedIds||[other.id])) if(!keep._mergedIds.includes(mid)) keep._mergedIds.push(mid);
+      if(other.plugs) keep.plugs=orderPlugs(keep.plugs.concat(other.plugs));
+      if(other.trailerFriendly) copyTrailerFields(other, keep);
     }
+    if(!keep.plugs.length) delete keep.plugs;
     out.push(keep);
   }
   return out;
@@ -822,17 +1064,31 @@ function migrateListedGreenOverOldYellow(list){
   return {applied:true, cleared, tags:ids.length, ids};
 }
 
+function orderPlugs(list){
+  const plugs=[];
+  for(const name of PLUG_ORDER) if(list.includes(name) && !plugs.includes(name)) plugs.push(name);
+  for(const name of list) if(name && !plugs.includes(name)) plugs.push(name);
+  return plugs;
+}
+function plugText(s){
+  const plugs=orderPlugs(Array.isArray(s&&s.plugs)?s.plugs.filter(Boolean):[]);
+  return plugs.length ? 'Plug type: '+plugs.join(', ') : '';
+}
+function displayNetwork(s){
+  return humanNetworkName(s&&s.network);
+}
 function chargerLine(s){
   const n=Number(s&&s.ports);
   const kw=Number(s&&s.kw);
   const countKnown=Number.isFinite(n)&&n>0;
   const powerKnown=Number.isFinite(kw)&&kw>0;
   const power=powerKnown?(Math.round(kw*10)/10).toString().replace(/\.0$/,'')+' kW':null;
-  if(!countKnown&&!power) return 'Chargers: Unknown';
-  if(!countKnown) return 'Chargers: Unknown. Power: '+power;
+  const plug=plugText(s);
+  if(!countKnown&&!power) return plug ? 'Chargers: Unknown. '+plug : 'Chargers: Unknown';
+  if(!countKnown) return 'Chargers: Unknown. Power: '+power+(plug?'. '+plug:'');
   const noun=n===1?'charger':'chargers';
-  if(!power) return n+' '+noun+': Unknown';
-  return n+' '+noun+': '+n+' x '+power+'. Plug type: Unknown';
+  const core=power ? (n+' '+noun+': '+n+' x '+power) : (n+' '+noun);
+  return plug ? core+'. '+plug : core;
 }
 function popupHtml(s){
   const col=getColor(s.id);
@@ -848,6 +1104,8 @@ function popupHtml(s){
   }
   const noteText=(notes[s.id]&&notes[s.id].text)||'';
   const mine=s.custom?`<p class="mine-flag">My charger</p><div class="popup-links"><button type="button" data-edit-charger="${escapeHtml(s.id)}">Edit</button><button type="button" data-delete-charger="${escapeHtml(s.id)}">Delete</button></div>`:'';
+  const apple=appleMapsHref(lat, lon);
+  const today=new Date().toISOString().slice(0,10);
   return `
     <div class="popup-title">${escapeHtml(s.name)}</div>
     ${mine}
@@ -855,10 +1113,12 @@ function popupHtml(s){
     <div class="popup-links">
       <button type="button" class="directions" data-route-lat="${lat}" data-route-lon="${lon}" data-route-name="${escapeHtml(s.name)}">Directions</button>
       <button type="button" class="streetview" data-sv-lat="${lat}" data-sv-lon="${lon}">Street View</button>
+      <a class="apple" href="${apple}" target="_blank" rel="noopener noreferrer">Apple Maps</a>
+      <button type="button" class="tesla" data-tesla-lat="${lat}" data-tesla-lon="${lon}" data-tesla-name="${escapeHtml(s.name)}">Send to Tesla</button>
     </div>
     <a class="popup-address" href="${escapeHtml(mapsPlace)}" target="_blank" rel="noopener noreferrer" data-copy-address="${escapeHtml(s.address)}">${escapeHtml(s.address||(lat+', '+lon))}</a>
     <p class="popup-meta"><strong>Where:</strong> ${escapeHtml(s.city||"")} ${escapeHtml(s.prov||"")} ${escapeHtml(s.country||"")}</p>
-    <p class="popup-meta"><strong>Network:</strong> ${escapeHtml(s.network)}</p>
+    <p class="popup-meta"><strong>Network:</strong> ${escapeHtml(displayNetwork(s))}</p>
     <p class="popup-trailer ${tr.cls}">${escapeHtml(tr.text)}</p>
     ${rangeLine}${detourLine}
     <div class="popup-actions">
@@ -874,6 +1134,23 @@ function popupHtml(s){
         <button type="button" data-photo-clear="${escapeHtml(s.id)}">Remove photo</button>
       </div>
       <div data-photo-preview="${escapeHtml(s.id)}"></div>
+    </div>
+    <div class="stall-box">
+      <h3>Stall report</h3>
+      <label for="stall-num-${escapeHtml(s.id)}">Stall number</label>
+      <input id="stall-num-${escapeHtml(s.id)}" data-stall-num="${escapeHtml(s.id)}" inputmode="numeric" placeholder="3">
+      <label for="stall-len-${escapeHtml(s.id)}">Trailer length in feet</label>
+      <input id="stall-len-${escapeHtml(s.id)}" data-stall-len="${escapeHtml(s.id)}" inputmode="decimal" placeholder="20">
+      <label for="stall-fit-${escapeHtml(s.id)}">Fit</label>
+      <select id="stall-fit-${escapeHtml(s.id)}" data-stall-fit="${escapeHtml(s.id)}">
+        <option value="fit">I fit</option>
+        <option value="tight">Tight fit</option>
+        <option value="no">Did not fit</option>
+      </select>
+      <label for="stall-date-${escapeHtml(s.id)}">Date</label>
+      <input id="stall-date-${escapeHtml(s.id)}" type="date" data-stall-date="${escapeHtml(s.id)}" value="${today}">
+      <button type="button" data-stall-save="${escapeHtml(s.id)}">Save stall report</button>
+      <ul class="stall-list" data-stall-list="${escapeHtml(s.id)}"></ul>
     </div>`;
 }
 async function fillPopupPhoto(id){
@@ -966,7 +1243,7 @@ function buildMarkers(){
     const col=getColor(s.id);
     const m=L.marker([s.lat,s.lon],{icon:pinIcon(s.network,col,hasNote(s.id),z,!!s.custom), title:s.name, keyboard:true});
     m.bindPopup(()=>popupHtml(s), popupOptions());
-    m.on('popupopen', ()=>fillPopupPhoto(s.id));
+    m.on('popupopen', ()=>{ fillPopupPhoto(s.id); fillStallList(s.id); });
     m.on('add', ()=>tagMarkerIcon(m));
     m._stationId=s.id;
     markerById.set(s.id,m);
@@ -1020,6 +1297,13 @@ function fillSettingsForm(){
   document.getElementById('set-tow-range').value=towRangeKm();
   document.getElementById('set-trailer-extra').value=trailerExtraMin();
   document.getElementById('set-towing').checked=!!settings.towing;
+  const quick=document.getElementById('quick-towing');
+  if(quick) quick.checked=!!settings.towing;
+  const winter=document.getElementById('set-winter');
+  const elev=document.getElementById('set-elev');
+  if(winter) winter.value=clampPct(settings.winterLossPct, 45);
+  if(elev) elev.value=clampPct(settings.elevationLossPct, 30);
+  updateActiveRange();
 }
 function readSettingsForm(){
   Object.assign(settings, {
@@ -1030,9 +1314,14 @@ function readSettingsForm(){
     reservePct:numOr('set-reserve', 10),
     towRangeKm:Math.max(30, numOr('set-tow-range', 100)),
     trailerExtraMin:Math.max(0, numOr('set-trailer-extra', 20)),
+    winterLossPct:clampPct(numOr('set-winter', settings.winterLossPct||0), 45),
+    elevationLossPct:clampPct(numOr('set-elev', settings.elevationLossPct||0), 30),
     towing:document.getElementById('set-towing').checked
   });
+  const quick=document.getElementById('quick-towing');
+  if(quick) quick.checked=!!settings.towing;
   saveSettings();
+  updateActiveRange();
 }
 
 let greenClusterPoints=null;
@@ -1427,17 +1716,14 @@ function stepPhrase(step){
   if(type==='continue'||type==='new name') return 'Continue on '+road;
   return 'Continue'+(mod?' '+mod:'')+' on '+road;
 }
-function renderSteps(steps, summaryText, googleHref){
+function renderSteps(steps, summaryText){
   const panel=document.getElementById('steps-panel');
   const list=document.getElementById('steps-list');
   const err=document.getElementById('steps-error');
   const sum=document.getElementById('steps-summary');
-  const g=document.getElementById('steps-google');
   err.textContent='';
   sum.textContent=summaryText||'';
   panel.classList.add('show');
-  if(googleHref){ g.href=googleHref; g.hidden=false; }
-  else { g.hidden=true; g.removeAttribute('href'); }
   if(!steps||!steps.length){
     list.innerHTML='<li><span class="step-text">No turn-by-turn steps came back for this route.</span></li>';
     return;
@@ -1450,8 +1736,8 @@ function clearStepsPanel(){
   document.getElementById('steps-list').innerHTML='';
   document.getElementById('steps-summary').textContent='';
   document.getElementById('steps-error').textContent='';
-  const g=document.getElementById('steps-google');
-  g.hidden=true; g.removeAttribute('href');
+  const legs=document.getElementById('steps-google-legs');
+  if(legs) legs.innerHTML='';
 }
 function showRouteError(msg){
   const panel=document.getElementById('steps-panel');
@@ -1459,7 +1745,8 @@ function showRouteError(msg){
   document.getElementById('steps-summary').textContent='';
   document.getElementById('steps-list').innerHTML='';
   document.getElementById('steps-error').textContent=msg;
-  document.getElementById('steps-google').hidden=true;
+  const legs=document.getElementById('steps-google-legs');
+  if(legs) legs.innerHTML='';
 }
 async function fetchOsrmTable(coords, sources, destinations){
   const path=coords.map(c=>`${c.lon},${c.lat}`).join(';');
@@ -1477,7 +1764,7 @@ function clearRoute(){
   document.getElementById('route-summary').classList.remove('show');
   document.getElementById('route-summary').innerHTML='';
   document.getElementById('btn-clear-route').disabled=true;
-  const g=document.getElementById('btn-google-dir'); g.style.display='none'; g.removeAttribute('href');
+  const legs=document.getElementById('google-legs'); if(legs) legs.innerHTML='';
   document.getElementById('detour-panel').classList.remove('show');
   document.getElementById('detour-list').innerHTML='';
   document.getElementById('detour-loading').style.display='none';
@@ -1520,17 +1807,15 @@ function showRouteOnMap(start,end,geometry,directSec,directM,steps){
   map.fitBounds(routeLayer.getBounds().pad(0.12));
   const destPct=arrivalPctAtKm(directM/1000);
   const destFlag=rangeFlagForPct(destPct);
+  const model=rangeModel();
   const sum=document.getElementById('route-summary');
   sum.innerHTML=`${formatKm(directM)} · ${formatMin(directSec)} · Dest ${Math.round(destPct)}% (${escapeHtml(destFlag.short)})
-    <span class="muted"> · Reachable ~${rangeToReserveKm().toFixed(0)} km to reserve / ~${rangeToEmptyKm().toFixed(0)} km to empty · ${settings.towing?'Towing':'No trailer'} · ${consumption()} kWh/100 km</span>
+    <span class="muted"> · ${escapeHtml(activeStopByLabel())} · reachable ~${model.toReserveKm.toFixed(0)} km to reserve / ~${model.toEmptyKm.toFixed(0)} km to empty · ${settings.towing?'Towing':'No trailer'} · ${consumption()} kWh/100 km</span>
     <span class="muted"> · ${escapeHtml(start.label||'Start')} → ${escapeHtml(end.label||'Destination')}</span>`;
   sum.classList.add('show');
   document.getElementById('btn-clear-route').disabled=false;
-  const g=document.getElementById('btn-google-dir');
-  const googleHref=`https://www.google.com/maps/dir/?api=1&origin=${start.lat},${start.lon}&destination=${end.lat},${end.lon}`;
-  g.href=googleHref;
-  g.style.display='inline-flex';
-  renderSteps(steps||[], `${formatKm(directM)} · ${formatMin(directSec)}`, googleHref);
+  renderGoogleLegs(start, end, []);
+  renderSteps(steps||[], `${formatKm(directM)} · ${formatMin(directSec)}`);
   updateRangeMarker();
 }
 function stationsNearRoute(geometry, corridorKm){
@@ -1586,7 +1871,7 @@ function renderDetourList(){
   const destPct=arrivalPctAtKm(routeState.directM/1000);
   const destFlag=rangeFlagForPct(destPct);
   document.getElementById('range-status').textContent=
-    `Battery plan: start ${settings.batteryPct}% · ${consumption()} kWh/100 km · dest ~${Math.round(destPct)}% (${destFlag.short}) · empty in ~${rangeToEmptyKm().toFixed(0)} km`;
+    `${activeStopByLabel()} · start ${settings.batteryPct}% · ${consumption()} kWh/100 km · dest ~${Math.round(destPct)}% (${destFlag.short}) · empty in ~${rangeToEmptyKm().toFixed(0)} km`;
   list.innerHTML=filtered.map(d=>{
     const col=getColor(d.station.id); const tr=trailerInfo(d.station.id);
     const rf=rangeFlagForPct(d.arrivalPct);
@@ -1738,10 +2023,76 @@ async function scoreCandidatesOnce(origin, ahead, candidates){
   }
   return scored;
 }
-function rangeGapWarning(fromLabel){
-  const range=towRangeKm();
-  const usable=Math.round(range*(1-RANGE_BUFFER));
-  return `No charger within ${usable} km of ${fromLabel}. That is your ${range} km towing range with a 5% buffer left. This trip cannot be planned through to the destination.`;
+function rangeGapWarning(fromLabel, stopByKm){
+  const usable=Math.round(stopByKm);
+  return `No charger within ${usable} km of ${fromLabel}. ${activeStopByLabel()}, and each stop keeps a 5% buffer. This trip cannot be planned through to the destination.`;
+}
+function appleMapsHref(lat, lon){
+  return 'https://maps.apple.com/?daddr='+lat+','+lon+'&dirflg=d';
+}
+function googleMapsHref(origin, dest, mids){
+  let href='https://www.google.com/maps/dir/?api=1&origin='+origin.lat+','+origin.lon+'&destination='+dest.lat+','+dest.lon+'&travelmode=driving';
+  if(mids&&mids.length) href+='&waypoints='+encodeURIComponent(mids.map(p=>p.lat+','+p.lon).join('|'));
+  return href;
+}
+function googleLegs(start, end, stops){
+  const pts=[{lat:+start.lat, lon:+start.lon, label:start.label||'Start'}];
+  for(const stop of stops||[]){
+    const st=stop.station||stop;
+    pts.push({lat:+st.lat, lon:+st.lon, label:st.name||'Stop'});
+  }
+  pts.push({lat:+end.lat, lon:+end.lon, label:end.label||'Destination'});
+  const legs=[];
+  let origin=0, n=1;
+  while(origin<pts.length-1){
+    const dest=Math.min(pts.length-1, origin+GOOGLE_WAYPOINT_CAP+1);
+    const mids=pts.slice(origin+1, dest);
+    legs.push({index:n, href:googleMapsHref(pts[origin], pts[dest], mids), from:pts[origin].label, to:pts[dest].label, waypoints:mids.length});
+    n++;
+    if(dest>=pts.length-1) break;
+    origin=dest;
+  }
+  return legs;
+}
+function renderGoogleLegs(start, end, stops){
+  const legs=googleLegs(start, end, stops);
+  const html=legs.map(leg=>{
+    const label=legs.length===1?'Google Directions':('Leg '+leg.index);
+    return `<a class="google-leg" data-leg="${leg.index}" href="${leg.href}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+  }).join('');
+  const top=document.getElementById('google-legs');
+  const steps=document.getElementById('steps-google-legs');
+  if(top) top.innerHTML=html;
+  if(steps) steps.innerHTML=html;
+  return legs;
+}
+function stopNavHtml(lat, lon, name){
+  return `<div class="stop-actions"><a href="${appleMapsHref(lat, lon)}" target="_blank" rel="noopener noreferrer">Apple Maps</a><button type="button" data-tesla-lat="${lat}" data-tesla-lon="${lon}" data-tesla-name="${escapeHtml(name)}">Send to Tesla</button></div>`;
+}
+async function shareToTesla(lat, lon, name){
+  const google='https://www.google.com/maps/dir/?api=1&destination='+lat+','+lon+'&travelmode=driving';
+  const text=(name||'Charger')+'\n'+lat+', '+lon+'\n'+google;
+  if(navigator.share){
+    try{
+      await navigator.share({title:name||'Charger', text, url:google});
+      return;
+    }catch(err){
+      if(err&&err.name==='AbortError') return;
+    }
+  }
+  let copied=false;
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){ await navigator.clipboard.writeText(text); copied=true; }
+  }catch(_){}
+  if(!copied){
+    try{
+      const ta=document.createElement('textarea');
+      ta.value=text; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove(); copied=true;
+    }catch(_){}
+  }
+  showCopyToast(copied?'Copied for Tesla. Paste it in the Tesla app.':'Open the Tesla app and use this stop.');
+  window.open(google, '_blank', 'noopener,noreferrer');
 }
 async function planOneLeg(ctx){
   const corridors=[12000, 25000, 45000];
@@ -1820,30 +2171,27 @@ function renderTripStops(stops, warning){
   const warn=document.getElementById('trip-warning');
   if(warning){ warn.textContent=warning; warn.classList.add('show'); }
   else { warn.textContent=''; warn.classList.remove('show'); }
-  const usable=Math.round(towRangeKm()*(1-RANGE_BUFFER));
+  const now=rangeModel();
+  const usable=Math.round(now.stopByKm);
   document.getElementById('detour-status').textContent=stops.length
     ? `${stops.length} stop${stops.length===1?'':'s'} · a trailer charger is chosen when it adds at most ${trailerExtraMin()} min`
     : `No charging stop needed. The drive is within ${usable} km.`;
-  document.getElementById('range-status').textContent=`Towing range ${towRangeKm()} km per charge · stops are planned by ${usable} km so about 5% is left`;
+  document.getElementById('range-status').textContent=`${activeStopByLabel()} · stops are planned by ${usable} km so about 5% is left`;
   const list=document.getElementById('detour-list');
   if(!stops.length){ list.innerHTML=''; return; }
   let cum=0;
   list.innerHTML=stops.map((d,i)=>{
     cum+=d.driveM||0;
     const word=d.color==='green'?'Green':d.color==='yellow'?'Yellow':'Blue';
+    const plug=plugText(d.station);
     return `<li data-station-id="${escapeHtml(d.station.id)}">
       <div class="row1"><span class="dot ${d.color}"></span><span>${i+1}. ${escapeHtml(word)} · ${escapeHtml(d.station.name)}</span><span class="added">+${Math.round((d.addedSec||0)/60)} min</span></div>
-      <div class="row2">${escapeHtml(powerText(d.station))} · ${escapeHtml(countText(d.station))}</div>
+      <div class="row2">${escapeHtml(powerText(d.station))} · ${escapeHtml(countText(d.station))}${plug?' · '+escapeHtml(plug):''}</div>
       <div class="row2">${escapeHtml(formatKm(d.driveM))} from previous · ${escapeHtml(formatKm(cum))} into the trip</div>
       ${d.label?`<div class="stop-label">${escapeHtml(d.label)}</div>`:''}
+      ${stopNavHtml(d.station.lat, d.station.lon, d.station.name)}
     </li>`;
   }).join('');
-}
-function googleDirHref(start, end, stops){
-  const base=`https://www.google.com/maps/dir/?api=1&origin=${start.lat},${start.lon}&destination=${end.lat},${end.lon}`;
-  if(!stops||!stops.length) return base;
-  const wpts=stops.map(s=>s.station.lat+','+s.station.lon).join('|');
-  return base+'&waypoints='+encodeURIComponent(wpts);
 }
 async function planTrip(start, end){
   if(planning) return routeState;
@@ -1854,7 +2202,6 @@ async function planTrip(start, end){
   btn.disabled=true;
   try{
     const direct=await fetchOsrmRoute(start, end);
-    const usableM=towRangeKm()*(1-RANGE_BUFFER)*1000;
     status.textContent='Looking for chargers along the route…';
     const spine=indexStationsAlong(direct.geometry);
     const indexed=spine.indexed;
@@ -1864,15 +2211,18 @@ async function planTrip(start, end){
     let cursor={lat:start.lat, lon:start.lon, label:start.label||'the start'};
     let cursorAlong=0;
     let warning='';
-    const maxStops=Math.min(30, Math.ceil((totalM/1000)/Math.max(25, towRangeKm()*0.45))+2);
+    const laterHop=Math.max(25, planningRange(false).hopKm);
+    const maxStops=Math.min(30, Math.ceil((totalM/1000)/(laterHop*0.45))+2);
     const gapLeft=()=>{
       const back=pointAlongRoute(spine.samples, cursorAlong);
       const off=haversineM(cursor.lat, cursor.lon, back.lat, back.lon);
       return Math.max(0, totalM-cursorAlong)+off;
     };
-    while(gapLeft()>usableM+400){
+    while(true){
+      const usableM=planningRange(stops.length===0).stopByKm*1000;
+      if(gapLeft()<=usableM+400) break;
       if(stops.length>=maxStops){
-        warning=rangeGapWarning(cursor.label||'the last stop');
+        warning=rangeGapWarning(cursor.label||'the last stop', usableM/1000);
         break;
       }
       status.textContent=`Planning charging stop ${stops.length+1}…`;
@@ -1886,11 +2236,11 @@ async function planTrip(start, end){
         used
       });
       if(!leg){
-        warning=rangeGapWarning(cursor.label||'the start');
+        warning=rangeGapWarning(cursor.label||'the start', usableM/1000);
         break;
       }
       if(leg.alongM<=cursorAlong+1500){
-        warning=rangeGapWarning(leg.station.name);
+        warning=rangeGapWarning(leg.station.name, usableM/1000);
         break;
       }
       used.add(leg.station.id);
@@ -1918,15 +2268,11 @@ async function planTrip(start, end){
     if(warning) drawUnplannedRemainder(cursorAlong, {coordinates:spine.samples});
     if(rangeMarker){ map.removeLayer(rangeMarker); rangeMarker=null; }
     addStopMarkers(stops);
-    const href=googleDirHref(start, end, stops);
-    const g=document.getElementById('btn-google-dir');
-    g.href=href; g.style.display='inline-flex';
-    const sg=document.getElementById('steps-google');
-    sg.href=href; sg.hidden=false;
-    const usableKm=Math.round(towRangeKm()*(1-RANGE_BUFFER));
+    renderGoogleLegs(start, end, stops);
+    const usableKm=Math.round(planningRange(true).stopByKm);
     const sum=document.getElementById('route-summary');
     sum.innerHTML=`${formatKm(drawn.distance)} · ${formatMin(drawn.duration)} · ${stops.length} charging stop${stops.length===1?'':'s'}
-      <span class="muted"> · Towing range ${towRangeKm()} km · stop by ${usableKm} km (5% buffer) · up to ${trailerExtraMin()} extra min for a trailer charger</span>
+      <span class="muted"> · ${escapeHtml(activeStopByLabel())} · stop by ${usableKm} km (5% buffer) · up to ${trailerExtraMin()} extra min for a trailer charger</span>
       <span class="muted"> · ${escapeHtml(start.label||'Start')} → ${escapeHtml(end.label||'Destination')}</span>`;
     sum.classList.add('show');
     document.getElementById('steps-error').textContent=warning||'';
@@ -2037,8 +2383,22 @@ async function startRouteFlow(){
 }
 
 document.addEventListener('click', async (e)=>{
+  const tesla=e.target.closest&&e.target.closest('[data-tesla-lat]');
+  if(tesla){
+    e.preventDefault();
+    e.stopPropagation();
+    shareToTesla(Number(tesla.getAttribute('data-tesla-lat')), Number(tesla.getAttribute('data-tesla-lon')), tesla.getAttribute('data-tesla-name')||'Charger');
+    return;
+  }
+  const stallSave=e.target.closest&&e.target.closest('[data-stall-save]');
+  if(stallSave){
+    e.preventDefault();
+    saveStallFromPopup(stallSave.getAttribute('data-stall-save'));
+    return;
+  }
   const row=e.target.closest('#detour-list li[data-station-id]');
   if(row){
+    if(e.target.closest('a,button,input,select,textarea')) return;
     const id=row.getAttribute('data-station-id');
     const s=STATIONS.find(x=>x.id===id); const m=markerById.get(id);
     if(s&&m){
@@ -2199,11 +2559,13 @@ document.getElementById('btn-locate').onclick=()=>{
 
 document.getElementById('btn-export').onclick=async()=>{
   let photos={};
+  let confirmations=[];
   try{ photos=await idbAllPhotos(); }catch(_){ photos={}; }
+  try{ confirmations=await idbAllConfirmations(); }catch(_){ confirmations=[]; }
   const payload={
-    version:2,
+    version:3,
     exportedAt:new Date().toISOString(),
-    colors, notes, settings, photos, customChargers
+    colors, notes, settings, photos, customChargers, confirmations
   };
   const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='charger-map-backup.json'; a.click(); URL.revokeObjectURL(a.href);
@@ -2228,13 +2590,21 @@ document.getElementById('import-file').onchange=async(e)=>{
         saveColors();
       }
     }
-    if(data.notes && typeof data.notes==='object'){ notes=data.notes; saveNotes(); }
+    if(data.notes && typeof data.notes==='object'){
+      for(const [id, note] of Object.entries(data.notes)){
+        if(!notes[id]) notes[id]=note;
+      }
+      saveNotes();
+    }
     if(data.settings && typeof data.settings==='object'){ Object.assign(settings, DEFAULT_SETTINGS, data.settings); saveSettings(); fillSettingsForm(); }
     if(Array.isArray(data.customChargers)){ customChargers=data.customChargers.filter(s=>s&&s.id&&isFinite(+s.lat)&&isFinite(+s.lon)); saveCustomChargers(); attachCustomStations(); if(map) buildMarkers(); }
     if(data.photos && typeof data.photos==='object'){
       for(const [id, dataUrl] of Object.entries(data.photos)){
         if(typeof dataUrl==='string' && dataUrl.startsWith('data:')) await idbSetPhoto(id, dataUrl);
       }
+    }
+    if(Array.isArray(data.confirmations)||(data.kind==='ev-trailer-stall-reports' && Array.isArray(data.confirmations))){
+      await importStallRecords(data.confirmations);
     }
     migrateColorsAfterDedupe(STATIONS);
     buildMarkers();
@@ -2293,56 +2663,187 @@ document.getElementById('btn-clear-route').onclick=()=>clearRoute();
 document.getElementById('btn-steps-clear').onclick=()=>clearRoute();
 document.getElementById('corridor-km').addEventListener('change',()=>{ if(routeState&&!routeState.planStops) analyzeRouteChargers(); });
 
-function replaceStations(next){
-  const deduped=dedupeStations(next);
-  STATIONS.length=0; STATIONS.push(...deduped);
-  attachCustomStations();
-  migrateColorsAfterDedupe(STATIONS);
-  buildMarkers();
-  return {before:next.length, after:deduped.length};
-}
-async function refreshFromOcm(apiKey){
-  const countries=['CA','US'];
-  const pois=[];
-  for(const cc of countries){
-    const url='https://api.openchargemap.io/v3/poi/?output=json&countrycode='+cc+'&maxresults=100000&compact=true&verbose=false&key='+encodeURIComponent(apiKey);
-    const res=await fetch(url); if(!res.ok) throw new Error('OCM HTTP '+res.status+' for '+cc);
-    const batch=await res.json();
-    for(const poi of batch) poi._country=cc;
-    pois.push(...batch);
+function humanNetworkName(value){
+  const raw=value==null?'':String(value).trim();
+  if(/^\d+$/.test(raw)){
+    const mapped=operatorNames[raw]||operatorNames[Number(raw)]||OPERATOR_FALLBACK[Number(raw)];
+    return mapped?String(mapped):'Unknown';
   }
+  return raw||'Unknown';
+}
+function copyTrailerFields(src, dest){
+  if(!src||!src.trailerFriendly) return dest;
+  dest.trailerFriendly=true;
+  for(const field of TRAILER_FIELDS){
+    if(src[field]!=null && src[field]!=='' && dest[field]==null) dest[field]=src[field];
+  }
+  if(!dest.trailerFriendlySource && src.trailerFriendlySource) dest.trailerFriendlySource=src.trailerFriendlySource;
+  if((!dest.plugs||!dest.plugs.length) && src.plugs && src.plugs.length) dest.plugs=src.plugs.slice();
+  return dest;
+}
+function normProv(raw, country){
   const CA_PROV={quebec:'QC','québec':'QC',qc:'QC',ontario:'ON',on:'ON','new brunswick':'NB','new-brunswick':'NB',nb:'NB','nova scotia':'NS',ns:'NS','prince edward island':'PE',pe:'PE',pei:'PE','newfoundland and labrador':'NL',newfoundland:'NL',nl:'NL',alberta:'AB',ab:'AB','british columbia':'BC',bc:'BC',manitoba:'MB',mb:'MB',saskatchewan:'SK',sk:'SK','northwest territories':'NT',nt:'NT',nunavut:'NU',nu:'NU',yukon:'YT',yt:'YT'};
   const US_PROV={alabama:'AL',alaska:'AK',arizona:'AZ',arkansas:'AR',california:'CA',colorado:'CO',connecticut:'CT',delaware:'DE','district of columbia':'DC',florida:'FL',georgia:'GA',hawaii:'HI',idaho:'ID',illinois:'IL',indiana:'IN',iowa:'IA',kansas:'KS',kentucky:'KY',louisiana:'LA',maine:'ME',maryland:'MD',massachusetts:'MA',michigan:'MI',minnesota:'MN',mississippi:'MS',missouri:'MO',montana:'MT',nebraska:'NE',nevada:'NV','new hampshire':'NH','new jersey':'NJ','new mexico':'NM','new york':'NY','north carolina':'NC','north dakota':'ND',ohio:'OH',oklahoma:'OK',oregon:'OR',pennsylvania:'PA','rhode island':'RI','south carolina':'SC','south dakota':'SD',tennessee:'TN',texas:'TX',utah:'UT',vermont:'VT',virginia:'VA',washington:'WA','west virginia':'WV',wisconsin:'WI',wyoming:'WY','puerto rico':'PR'};
   const CA_CODES=new Set(['QC','ON','NB','NS','PE','NL','AB','BC','MB','SK','NT','NU','YT']);
   const US_CODES=new Set(['AL','AK','AZ','AR','CA','CO','CT','DE','DC','FL','GA','HI','ID','IL','IN','IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY','PR','GU','VI','AS','MP']);
-  const bad=new Set([100,150,200,210]); const publicU=new Set([0,1,4,5,7]); const dcConn=new Set([2,27,30,32,33,1040]);
-  function normProv(raw, country){
-    const p=(raw||'').trim(); if(!p) return null;
-    const codes=country==='CA'?CA_CODES:US_CODES;
-    if(codes.has(p.toUpperCase())) return p.toUpperCase();
-    const key=p.toLowerCase();
-    const map=country==='CA'?CA_PROV:US_PROV;
-    return map[key]||null;
+  const p=(raw||'').trim(); if(!p) return null;
+  const codes=country==='CA'?CA_CODES:US_CODES;
+  if(codes.has(p.toUpperCase())) return p.toUpperCase();
+  const map=country==='CA'?CA_PROV:US_PROV;
+  return map[p.toLowerCase()]||null;
+}
+function networkFamily(name){
+  const n=String(name||'').toLowerCase();
+  if(n.includes('tesla')) return 'tesla';
+  if(n.includes('circuit')) return 'circuit';
+  if(n.includes('flo')) return 'flo';
+  return n;
+}
+function sharedNameToken(a, b){
+  const ta=new Set(normName(a).split(' ').filter(t=>t.length>=4));
+  const tb=new Set(normName(b).split(' ').filter(t=>t.length>=4));
+  for(const t of ta) if(tb.has(t)) return true;
+  return false;
+}
+function applyTrailerPreservation(next, previous){
+  const verified=(previous||[]).filter(s=>s&&s.trailerFriendly&&!s.custom);
+  const byId=new Map();
+  for(const station of verified){
+    const ids=new Set(station._mergedIds||[]);
+    ids.add(station.id);
+    for(const id of ids) if(id && !byId.has(id)) byId.set(id, station);
   }
-  const next=[];
-  for(const poi of pois){
-    if(bad.has(poi.StatusTypeID)) continue;
-    if(poi.UsageTypeID!=null && !publicU.has(poi.UsageTypeID)) continue;
+  const used=new Set();
+  let matchedById=0, matchedByCoordinate=0, appended=0;
+  for(const station of next){
+    const ids=new Set(station._mergedIds||[]);
+    ids.add(station.id);
+    let found=null;
+    for(const id of ids){ if(byId.has(id)){ found=byId.get(id); break; } }
+    if(!found) continue;
+    copyTrailerFields(found, station);
+    used.add(found);
+    matchedById++;
+  }
+  for(const station of verified){
+    if(used.has(station)) continue;
+    let best=null, bestD=1e18;
+    for(const candidate of next){
+      if(candidate._trailerLock) continue;
+      const dist=haversineM(station.lat, station.lon, candidate.lat, candidate.lon);
+      const close=dist<=100 || (dist<=150 && (networkFamily(station.network)===networkFamily(candidate.network) || sharedNameToken(station.name, candidate.name)));
+      if(close && dist<bestD){ bestD=dist; best=candidate; }
+    }
+    if(best && !best.trailerFriendly){
+      copyTrailerFields(station, best);
+      best._trailerLock=true;
+      used.add(station);
+      matchedByCoordinate++;
+      continue;
+    }
+    next.push(Object.assign({}, station));
+    used.add(station);
+    appended++;
+  }
+  for(const station of next) delete station._trailerLock;
+  return {verified:verified.length, matchedById, matchedByCoordinate, appended};
+}
+function plugsFromConnections(connections){
+  const plugs=[];
+  let ports=0, maxKw=0;
+  for(const c of connections||[]){
+    const kw=c.PowerKW||0;
+    const isDc=c.CurrentTypeID===30||c.LevelID===3||(PLUG_BY_ID[c.ConnectionTypeID]&&kw>=40);
+    if(!isDc||kw<50) continue;
+    ports+=(c.Quantity||1);
+    if(kw>maxKw) maxKw=kw;
+    const plug=PLUG_BY_ID[c.ConnectionTypeID];
+    if(plug && !plugs.includes(plug)) plugs.push(plug);
+  }
+  return {ports, maxKw, plugs:orderPlugs(plugs)};
+}
+function stationFromOcmPoi(poi, names){
+  const saved=operatorNames;
+  if(names) operatorNames=Object.assign({}, OPERATOR_FALLBACK, names);
+  try{
+    if(!poi) return null;
+    const bad=new Set([100,150,200,210]);
+    const publicU=new Set([0,1,4,5,7]);
+    if(bad.has(poi.StatusTypeID)) return null;
+    if(poi.UsageTypeID!=null && !publicU.has(poi.UsageTypeID)) return null;
     const a=poi.AddressInfo||{};
     const country=poi._country==='US'?'US':'CA';
-    const p=normProv(a.StateOrProvince, country);
-    if(!p) continue;
-    let ports=0,maxKw=0;
-    for(const c of (poi.Connections||[])){
-      const kw=c.PowerKW||0;
-      const isDc=c.CurrentTypeID===30||c.LevelID===3||(dcConn.has(c.ConnectionTypeID)&&kw>=40);
-      if(!isDc||kw<50) continue; ports+=(c.Quantity||1); if(kw>maxKw) maxKw=kw;
+    const prov=normProv(a.StateOrProvince, country);
+    if(!prov) return null;
+    const power=plugsFromConnections(poi.Connections||[]);
+    if(!power.ports||power.maxKw<50||a.Latitude==null||a.Longitude==null) return null;
+    let network=humanNetworkName(poi.OperatorInfo&&poi.OperatorInfo.Title ? poi.OperatorInfo.Title : poi.OperatorID);
+    const plugs=power.plugs.slice();
+    if(!plugs.length && /tesla/i.test(network)) plugs.push('NACS');
+    return {
+      id:'ocm-'+poi.ID,
+      name:a.Title||('OCM-'+poi.ID),
+      network,
+      address:[a.AddressLine1,a.Town,prov,a.Postcode].filter(Boolean).join(', '),
+      city:a.Town||'',
+      prov,
+      country,
+      lat:+a.Latitude,
+      lon:+a.Longitude,
+      kw:+power.maxKw,
+      ports:+power.ports,
+      plugs:orderPlugs(plugs)
+    };
+  }finally{
+    operatorNames=saved;
+  }
+}
+function replaceStations(next){
+  const previous=STATIONS.filter(s=>!s.custom);
+  const deduped=dedupeStations(next);
+  const trailer=applyTrailerPreservation(deduped, previous);
+  STATIONS.length=0; STATIONS.push(...deduped);
+  attachCustomStations();
+  migrateColorsAfterDedupe(STATIONS);
+  buildMarkers();
+  return {before:next.length, after:STATIONS.length, trailer};
+}
+async function fetchOperatorNames(apiKey){
+  try{
+    const res=await fetch('https://api.openchargemap.io/v3/referencedata/?output=json&key='+encodeURIComponent(apiKey));
+    if(!res.ok) return Object.assign({}, OPERATOR_FALLBACK);
+    const data=await res.json();
+    const map=Object.assign({}, OPERATOR_FALLBACK);
+    for(const op of data.Operators||[]){
+      if(op&&op.ID!=null&&op.Title&&!/^\d+$/.test(String(op.Title))) map[op.ID]=String(op.Title).trim();
     }
-    if(!ports||maxKw<50||a.Latitude==null||a.Longitude==null) continue;
-    next.push({id:'ocm-'+poi.ID, name:a.Title||('OCM-'+poi.ID), network:String(poi.OperatorID||'Unknown'), address:[a.AddressLine1,a.Town,p,a.Postcode].filter(Boolean).join(', '), city:a.Town||'', prov:p, country, lat:+a.Latitude, lon:+a.Longitude, kw:+maxKw, ports:+ports});
+    return map;
+  }catch(_){ return Object.assign({}, OPERATOR_FALLBACK); }
+}
+async function refreshFromOcm(apiKey){
+  operatorNames=await fetchOperatorNames(apiKey);
+  const next=[];
+  for(const cc of ['CA','US']){
+    let last=0;
+    while(true){
+      const url='https://api.openchargemap.io/v3/poi/?output=json&compact=true&verbose=false&countrycode='+cc+'&levelid=3&minpowerkw=50&maxresults=2000&sortby=id_asc&greaterthanid='+last+'&key='+encodeURIComponent(apiKey);
+      const res=await fetch(url);
+      if(!res.ok) throw new Error('OCM HTTP '+res.status+' for '+cc);
+      const batch=await res.json();
+      if(!Array.isArray(batch)||!batch.length) break;
+      for(const poi of batch){
+        poi._country=cc;
+        const station=stationFromOcmPoi(poi, operatorNames);
+        if(station) next.push(station);
+      }
+      const newLast=batch.reduce((m,p)=>Math.max(m, Number(p.ID)||0), last);
+      if(newLast<=last || batch.length<2000) break;
+      last=newLast;
+    }
   }
   const r=replaceStations(next);
-  document.getElementById('status').textContent=`Refreshed OCM · ${r.after} after dedupe`;
+  const kept=r.trailer?r.trailer.verified:0;
+  document.getElementById('status').textContent=`Refreshed OCM · ${r.after} stations · trailer tags kept ${kept}`;
   return r.after;
 }
 async function refreshFromCircuitElectrique(){
@@ -2372,11 +2873,12 @@ async function refreshFromCircuitElectrique(){
 document.getElementById('btn-refresh').onclick=()=>{
   const saved=localStorage.getItem(OCM_KEY)||'';
   openModal('Refresh data',`
-    <p>Loaded snapshot: <strong>${STATIONS.length}</strong> stations (Canada &amp; US, deduped).</p>
-    <p><strong>Option A</strong> — full refresh (free OCM API key)</p>
+    <p>Loaded snapshot: <strong>${STATIONS.length}</strong> stations (Canada and the US, deduped).</p>
+    <p>Verified trailer tags stay on the charger. A refresh matches them by id, or by a close location if the id changed. Network names stay in words, not operator numbers.</p>
+    <p><strong>Full refresh</strong> (free Open Charge Map API key)</p>
     <input type="text" id="ocm-key" placeholder="Paste OCM API key" value="${escapeHtml(saved)}">
     <button type="button" class="primary" id="do-ocm">Refresh from Open Charge Map</button>
-    <p style="margin-top:1rem"><strong>Option B</strong> — Circuit électrique CSV only</p>
+    <p style="margin-top:1rem"><strong>Circuit électrique only</strong></p>
     <button type="button" id="do-ce">Refresh Circuit électrique only</button>
     <p id="refresh-msg" class="popup-meta"></p>`);
   document.getElementById('do-ocm').onclick=async()=>{
@@ -2390,8 +2892,113 @@ document.getElementById('btn-refresh').onclick=()=>{
   };
 };
 
+function fitChrome(){
+  const header=document.getElementById('topbar');
+  const bar=document.getElementById('trip-filter');
+  if(header) document.documentElement.style.setProperty('--header-space', header.offsetHeight+'px');
+  if(bar) document.documentElement.style.setProperty('--tripbar-space', bar.offsetHeight+'px');
+  if(map&&map.invalidateSize) map.invalidateSize();
+}
+function syncOffline(force){
+  const el=document.getElementById('offline-badge');
+  const offline=force===true ? true : force===false ? false : navigator.onLine===false;
+  if(el) el.classList.toggle('show', offline);
+}
+function bindLiveRange(){
+  ['set-kwh','set-pct','set-cons','set-cons-tow','set-reserve','set-tow-range','set-trailer-extra','set-winter','set-elev'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.addEventListener('input', ()=>{ readSettingsForm(); });
+  });
+  document.querySelectorAll('[data-winter]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      settings.winterLossPct=clampPct(btn.getAttribute('data-winter'), 45);
+      const input=document.getElementById('set-winter');
+      if(input) input.value=settings.winterLossPct;
+      saveSettings();
+      updateActiveRange();
+    });
+  });
+  document.querySelectorAll('[data-elev]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      settings.elevationLossPct=clampPct(btn.getAttribute('data-elev'), 30);
+      const input=document.getElementById('set-elev');
+      if(input) input.value=settings.elevationLossPct;
+      saveSettings();
+      updateActiveRange();
+    });
+  });
+  const tow=document.getElementById('set-towing');
+  const quick=document.getElementById('quick-towing');
+  function syncTow(from){
+    settings.towing=!!from.checked;
+    if(tow&&tow!==from) tow.checked=from.checked;
+    if(quick&&quick!==from) quick.checked=from.checked;
+    saveSettings();
+    updateActiveRange();
+  }
+  if(tow) tow.addEventListener('change', ()=>syncTow(tow));
+  if(quick) quick.addEventListener('change', ()=>syncTow(quick));
+}
+async function openStallReports(){
+  const payload=await stallExportObject();
+  const json=JSON.stringify(payload, null, 2);
+  openModal('Stall reports', `
+    <p>These stall reports stay on this phone until you export them. Import merges by station and time, and does not erase a report you already have.</p>
+    <textarea id="stall-json">${escapeHtml(json)}</textarea>
+    <div class="row">
+      <button type="button" id="stall-copy" class="primary">Copy JSON</button>
+      <button type="button" id="stall-download">Download JSON</button>
+      <button type="button" id="stall-apply">Import pasted JSON</button>
+    </div>
+    <p style="margin-top:.8rem">Or choose a JSON file.</p>
+    <input type="file" id="stall-file" accept="application/json,.json">
+    <p id="stall-msg" class="popup-meta"></p>`);
+  document.getElementById('stall-copy').onclick=async()=>{
+    const text=document.getElementById('stall-json').value;
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+      else {
+        const ta=document.getElementById('stall-json'); ta.focus(); ta.select(); document.execCommand('copy');
+      }
+      document.getElementById('stall-msg').textContent='Copied. Paste it on your other device.';
+    }catch(err){ document.getElementById('stall-msg').textContent='Select the text and copy it.'; }
+  };
+  document.getElementById('stall-download').onclick=()=>{
+    const blob=new Blob([document.getElementById('stall-json').value],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='ev-trailer-stall-reports.json'; a.click(); URL.revokeObjectURL(a.href);
+  };
+  document.getElementById('stall-apply').onclick=async()=>{
+    const msg=document.getElementById('stall-msg');
+    try{
+      const data=JSON.parse(document.getElementById('stall-json').value);
+      const n=await importStallRecords(data.confirmations||data);
+      msg.textContent='Merged. '+n+' stall reports are on this phone.';
+    }catch(err){ msg.textContent='Could not import: '+(err.message||err); }
+  };
+  document.getElementById('stall-file').onchange=async(ev)=>{
+    const file=ev.target.files&&ev.target.files[0]; if(!file) return;
+    const msg=document.getElementById('stall-msg');
+    try{
+      const data=JSON.parse(await file.text());
+      const n=await importStallRecords(data.confirmations||data);
+      document.getElementById('stall-json').value=JSON.stringify(await stallExportObject(), null, 2);
+      msg.textContent='Merged. '+n+' stall reports are on this phone.';
+    }catch(err){ msg.textContent='Could not import: '+(err.message||err); }
+  };
+}
+document.getElementById('btn-stalls').onclick=()=>{ openStallReports(); };
+bindLiveRange();
+syncOffline();
+window.addEventListener('online', syncOffline);
+window.addEventListener('offline', syncOffline);
+window.addEventListener('resize', fitChrome);
+const PRECACHE_URLS=['./','./index.html','./stations-na.json','./manifest.json','./apple-touch-icon.png','https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css','https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css','https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js'];
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
 fillSettingsForm();
 setFont(fontPx);
+fitChrome();
 
 async function loadStations(){
   const res=await fetch(STATIONS_URL, {cache:'no-cache'});
@@ -2416,7 +3023,8 @@ const __chargerMapReady=loadStations().then((data)=>{
     openModal('Colour tags updated', `<p>${colorMigration.cleared} saved yellow tag${colorMigration.cleared===1?'':'s'} on listed trailer-friendly chargers ${colorMigration.cleared===1?'was':'were'} cleared, so those chargers are green again. Notes were not changed. You can still tag a charger yellow yourself.</p>`);
   }
   const got=STATIONS.length;
-  const expected=(data.stats&&data.stats.after)||got;
+  const expected=(data.stats&&(data.stats.stations||data.stats.after))||got;
+  fitChrome();
   if(got!==expected) console.warn('Station count '+got+' !== stats.after '+expected);
   return {got, expected, meta:META};
 }).catch((err)=>{
@@ -2425,7 +3033,7 @@ const __chargerMapReady=loadStations().then((data)=>{
   throw err;
 });
 
-window.__chargerMapTest = { get STATIONS(){return STATIONS;}, get META(){return META;}, get map(){return map;}, get here(){return here;}, get routeState(){return routeState;}, get settings(){return settings;}, getColor, trailerInfo, notes, colors, COLORS, DEFAULT_SETTINGS, inkForFill, relativeLuminance, contrastRatio, recolourMarker, arrivalPctAtKm, rangeFlagForPct, rangeToEmptyKm, consumption, towRangeKm, trailerExtraMin, chargerLine, chooseTrailerStop, planTrip, geocode, placeYou:placeYouMarker, get customChargers(){return customChargers;}, CUSTOM_KEY, COLOR_KEY, SETTINGS_KEY, NOTES_KEY, LISTED_GREEN_MIGRATE_KEY, REGULAR_STOP_LABEL, get colorMigration(){return colorMigration;}, ready: __chargerMapReady };
+window.__chargerMapTest = { get STATIONS(){return STATIONS;}, get META(){return META;}, get map(){return map;}, get here(){return here;}, get routeState(){return routeState;}, get settings(){return settings;}, getColor, trailerInfo, notes, colors, COLORS, DEFAULT_SETTINGS, inkForFill, relativeLuminance, contrastRatio, recolourMarker, arrivalPctAtKm, rangeFlagForPct, rangeToEmptyKm, rangeToReserveKm, rangeModel, planningRange, activeStopByLabel, updateActiveRange, consumption, towRangeKm, trailerExtraMin, chargerLine, plugText, chooseTrailerStop, planTrip, geocode, placeYou:placeYouMarker, get customChargers(){return customChargers;}, CUSTOM_KEY, COLOR_KEY, SETTINGS_KEY, NOTES_KEY, LISTED_GREEN_MIGRATE_KEY, REGULAR_STOP_LABEL, get colorMigration(){return colorMigration;}, ready: __chargerMapReady, humanNetworkName, stationFromOcmPoi, applyTrailerPreservation, googleLegs, appleMapsHref, shareToTesla, mergeConfirmations, confirmationId, importStallRecords, stallExportObject, saveStallFromPopup, idbAllConfirmations, PRECACHE_URLS, syncOffline, readSettingsForm, GOOGLE_WAYPOINT_CAP };
 
 </script>
 </body>

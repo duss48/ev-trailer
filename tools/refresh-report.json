@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "source": "Open Charge Map live API v3, public DC chargers 50 kW and above",
+    "fetched": "2026-11-30",
+    "fetched_at": "2026-11-30T01:05:38.110885+00:00",
+    "filter": "public DC >=50kW in Canada and the United States",
+    "deduped": true,
+    "ocm_api": "https://api.openchargemap.io/v3/poi/ countrycode CA and US, levelid 3, minpowerkw 50, paged by id",
+    "ocm_reference": "operator titles from /v3/referencedata so OperatorID is stored as a network name",
+    "ocm_github_mirror": "openchargemap/ocm-export was still commit 8e3bedca (2026-04-22) and was not used",
+    "api_key_stored": false,
+    "supercharge_info": {
+      "url": "https://supercharge.info/service/supercharge/allSites",
+      "open_ca_us_trailer_sites": 177,
+      "matched_to_stations": 117,
+      "added_because_unmatched": 60,
+      "previously_unmatched_recomputed": 63,
+      "previously_unmatched_now_resolved": 63
+    },
+    "trailer_preservation": {
+      "verified": 194,
+      "matched_by_id": 186,
+      "matched_by_coordinate": 0,
+      "appended_unmatched": 8
+    },
+    "notes": "Verified trailerFriendly flags from the previous file were copied by OCM id or a close coordinate fallback. Unmatched verified stations were appended. The API key is not stored in this file.",
+    "plug_note": "Connection type 0 (Unknown) on a Tesla DC stall was stored as NACS. Eight Circuit \u00e9lectrique sites added from the earlier verified list have no plug record in Open Charge Map, so their plug type is left blank instead of guessed."
+  },
+  "stats": {
+    "stations": 17014,
+    "with_plugs": 17004,
+    "nacs": 5037,
+    "ccs": 12957,
+    "chademo": 7135,
+    "numeric_network_names": 0,
+    "trailerFriendly": {
+      "flagged": 260,
+      "by_source": {
+        "supercharge.info": 180,
+        "Circuit \u00e9lectrique app trailer filter (Sam's directory screenshots, 22 Nov 2026)": 77,
+        "Open Charge Map comments": 3
+      },
+      "by_country": {
+        "CA": 83,
+        "US": 177
+      }
+    },
+    "by_country": {
+      "CA": 2606,
+      "US": 14408
+    }
+  }
+}
