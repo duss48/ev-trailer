@@ -57,8 +57,7 @@ button:disabled{opacity:.55;cursor:wait}
 #route-summary .muted{color:var(--muted);font-weight:400;font-size:.95rem}
 #main{flex:0 0 auto;width:100%;display:block;position:relative}
 #map-stage{position:relative;flex:0 0 auto;width:100%;max-width:100%}
-#map{width:100%;height:100%;min-height:0;background:#0c1218;touch-action:none}
-#map-stage{height:calc(100dvh - var(--header-space, 4.8rem) - var(--tripbar-space, 16rem));min-height:0}
+#map{width:100%;height:75vh;height:75dvh;background:#0c1218;touch-action:none}
 #detour-panel{display:none;width:100%;max-height:70dvh;background:var(--panel);border-top:2px solid var(--border);overflow:auto;flex-direction:column}
 #detour-panel.show{display:flex}
 #detour-panel header{position:sticky;top:0;background:var(--panel);border-bottom:2px solid var(--border);padding:.65rem .75rem;z-index:2}
@@ -169,7 +168,7 @@ button:disabled{opacity:.55;cursor:wait}
 #charger-form .toggle{font-size:1.25rem;min-height:64px}
 #charger-form button{width:100%;font-size:1.35rem;min-height:64px;margin-top:.45rem}
 #cf-msg{color:#ffb4b4;font-weight:700;font-size:1.15rem;min-height:1.4em}
-#trip-filter{position:fixed;left:0;right:0;bottom:0;z-index:1300;background:#121821;border-top:2px solid var(--border);padding:.4rem .6rem calc(.45rem + env(safe-area-inset-bottom));padding-left:calc(.6rem + env(safe-area-inset-left));padding-right:calc(.6rem + env(safe-area-inset-right));display:flex;flex-direction:column;gap:.35rem}
+#trip-filter{position:relative;z-index:20;background:#121821;border-top:2px solid var(--border);padding:.4rem .6rem calc(.45rem + env(safe-area-inset-bottom));padding-left:calc(.6rem + env(safe-area-inset-left));padding-right:calc(.6rem + env(safe-area-inset-right));display:flex;flex-direction:column;gap:.35rem}
 #trip-filter #dest-suggest{top:auto;bottom:calc(100% + 4px)}
 #trip-filter #searchbar,#trip-filter #legend{border:none;padding:.15rem 0;background:transparent}
 #trip-filter #searchbar select{width:auto;min-width:6.5rem;flex:0 1 auto}
@@ -186,7 +185,7 @@ button:disabled{opacity:.55;cursor:wait}
 .preset-row{display:flex;flex-wrap:wrap;gap:.35rem}
 .preset-row button{min-height:44px}
 .range-slider{width:100%;accent-color:#2f6fed;min-height:44px}
-#settings.open{position:fixed;left:max(.5rem, env(safe-area-inset-left));right:max(.5rem, env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + .6rem);bottom:calc(var(--tripbar-space, 13rem) + .4rem);z-index:2500;overflow:auto;border:2px solid var(--border);border-radius:16px;align-items:flex-end;align-content:flex-start}
+#settings.open{position:fixed;left:max(.5rem, env(safe-area-inset-left));right:max(.5rem, env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + .6rem);bottom:calc(env(safe-area-inset-bottom) + .6rem);z-index:2500;overflow:auto;border:2px solid var(--border);border-radius:16px;align-items:flex-end;align-content:flex-start}
 .google-legs{display:flex;flex-wrap:wrap;gap:.4rem}
 .google-legs a{display:inline-flex;align-items:center;justify-content:center;padding:.45rem .7rem;min-height:44px;border-radius:10px;background:#3d5a40;border:2px solid #2d4530;color:#fff;font-weight:700;text-decoration:none}
 .popup-links a.apple,.popup-links button.tesla{background:#243044;border-color:#3a4a5f;color:#fff}
@@ -199,7 +198,7 @@ button:disabled{opacity:.55;cursor:wait}
 .stall-list{margin:.45rem 0 0;padding:0;list-style:none}
 .stall-list li{border:2px solid var(--border);border-radius:10px;padding:.45rem .55rem;margin:.35rem 0;background:#121821}
 #stall-json{width:100%;min-height:140px;background:#0f1419;color:var(--text);border:2px solid var(--border);border-radius:10px;padding:.55rem}
-#below{padding-bottom:calc(var(--tripbar-space, 13rem) + .75rem)}
+#below{padding-bottom:calc(env(safe-area-inset-bottom) + .75rem)}
 
 </style>
 </head>
@@ -2893,10 +2892,6 @@ document.getElementById('btn-refresh').onclick=()=>{
 };
 
 function fitChrome(){
-  const header=document.getElementById('topbar');
-  const bar=document.getElementById('trip-filter');
-  if(header) document.documentElement.style.setProperty('--header-space', header.offsetHeight+'px');
-  if(bar) document.documentElement.style.setProperty('--tripbar-space', bar.offsetHeight+'px');
   if(map&&map.invalidateSize) map.invalidateSize();
 }
 function syncOffline(force){
