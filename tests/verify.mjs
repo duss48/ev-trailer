@@ -12,6 +12,20 @@ const chrome = process.env.CHROME || '/usr/local/bin/google-chrome';
 const port = 8765;
 const failures = [];
 
+function measureMapInPage() {
+  const map = document.getElementById('map').getBoundingClientRect();
+  const bar = document.getElementById('trip-filter').getBoundingClientRect();
+  const viewH = window.innerHeight;
+  return {
+    viewH,
+    mapH: Math.round(map.height),
+    mapTop: Math.round(map.top),
+    mapBottom: Math.round(map.bottom),
+    barTop: Math.round(bar.top),
+    ratio: Math.round((map.height / viewH) * 1000) / 1000
+  };
+}
+
 function check(name, ok, detail) {
   if (ok) console.log('PASS', name);
   else {
@@ -249,34 +263,31 @@ try {
   }));
   check('street view panel still present', features.street);
   check('my charger form still present', features.form);
+  const desktopMap = await desktop.page.evaluate(measureMapInPage);
+  check('desktop map is three quarters of the screen', desktopMap.ratio >= 0.73 && desktopMap.ratio <= 0.77 && desktopMap.mapBottom <= desktopMap.barTop + 2, JSON.stringify(desktopMap));
 
   await desktop.page.close();
 
   const phone = await openPage(390, 844);
   check('phone page has no script errors', phone.errors.length === 0, phone.errors.join(' | '));
-  const layout = await phone.page.evaluate(() => {
-    const bar = document.getElementById('trip-filter').getBoundingClientRect();
-    const map = document.getElementById('map').getBoundingClientRect();
-    const range = document.getElementById('active-range').getBoundingClientRect();
-    const plan = document.getElementById('btn-route').getBoundingClientRect();
+  const layout = await phone.page.evaluate(measureMapInPage);
+  check('phone map is three quarters of the screen', layout.ratio >= 0.73 && layout.ratio <= 0.77 && layout.mapBottom <= layout.barTop + 2, JSON.stringify(layout));
+  const controls = await phone.page.evaluate(() => {
+    document.getElementById('trip-filter').scrollIntoView({ block: 'start' });
     const viewH = window.innerHeight;
     const viewW = window.innerWidth;
-    const visible = (r) => r.width > 20 && r.height > 10 && r.top < viewH && r.bottom > 0 && r.left < viewW && r.right > 0;
-    return {
-      viewH, viewW,
-      barTop: Math.round(bar.top), barBottom: Math.round(bar.bottom), barH: Math.round(bar.height),
-      mapTop: Math.round(map.top), mapH: Math.round(map.height), mapBottom: Math.round(map.bottom),
-      rangeVisible: visible(range),
-      planVisible: visible(plan),
-      mapVisible: visible(map),
-      barVisible: visible(bar),
-      rangeText: document.getElementById('active-range').textContent
+    const box = (id) => {
+      const el = document.getElementById(id);
+      const node = el.closest('.swatch') || el;
+      const r = node.getBoundingClientRect();
+      return { id, top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), h: Math.round(r.height) };
     };
+    const items = ['btn-route', 'active-range', 'f-blue', 'f-yellow', 'f-green', 'btn-settings'].map((id) => box(id));
+    const clipped = items.filter((r) => r.h < 20 || r.top < -1 || r.bottom > viewH + 1 || r.left < -1 || r.right > viewW + 1);
+    return { viewH, viewW, items, clipped, rangeText: document.getElementById('active-range').textContent };
   });
-  check('phone map is on screen and prominent', layout.mapVisible && layout.mapH >= 280 && layout.mapBottom <= layout.barTop + 4, JSON.stringify(layout));
-  check('phone trip bar is on screen', layout.barVisible && layout.planVisible && layout.rangeVisible, JSON.stringify(layout));
-  check('phone bar sits at the bottom thumb zone', layout.barBottom >= layout.viewH - 8 && layout.barTop > layout.mapTop, JSON.stringify(layout));
-  check('phone shows the active stop-by range', /Active stop-by range: \d+ km/.test(layout.rangeText), layout.rangeText);
+  check('phone controls are usable without clipping', controls.clipped.length === 0, JSON.stringify(controls));
+  check('phone shows the active stop-by range', /Active stop-by range: \d+ km/.test(controls.rangeText), controls.rangeText);
 
   const winterLive = await phone.page.evaluate(() => {
     const t = window.__chargerMapTest;
