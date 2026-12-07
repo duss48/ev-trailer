@@ -75,6 +75,14 @@ try {
   }
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   check('no apple-mobile-web-app-capable', !html.includes('apple-mobile-web-app-capable'));
+  check('service worker cache is v4', /const CACHE = 'ev-trailer-v4'/.test(sw));
+  check('activate deletes other caches', sw.includes('caches.delete') && sw.includes('key !== CACHE'));
+  check('dark theme-color uses a media attribute', html.includes('name="theme-color" media="(prefers-color-scheme: dark)"') && html.includes('content="#0f1419"'));
+  check('light theme-color unchanged', html.includes('name="theme-color" content="#1a2332"'));
+  check('dark tiles are a filter on the tile pane only', html.includes('.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg)') && !html.includes('.leaflet-marker-pane{filter') && !html.includes('.leaflet-control{filter') && !html.includes('#map{filter'));
+  check('light tiles stay OpenStreetMap', html.includes("L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'"));
+  check('map height stays 75vh and 75dvh', html.includes('height:75vh;height:75dvh'));
+  check('reduced motion is honoured', html.includes('prefers-reduced-motion'));
   check('viewport-fit cover', html.includes('viewport-fit=cover'));
   check('safe area insets', html.includes('safe-area-inset-top') && html.includes('safe-area-inset-bottom') && html.includes('safe-area-inset-left') && html.includes('safe-area-inset-right'));
   check('apple touch icon points at 180 png', html.includes('apple-touch-icon.png'));
@@ -306,6 +314,56 @@ try {
     return { before, after };
   });
   check('winter slider updates the live range', winterLive.before === 'Active stop-by range: 100 km' && winterLive.after === 'Active stop-by range: 55 km', JSON.stringify(winterLive));
+
+  async function schemeSnapshot(value) {
+    await phone.page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value }]);
+    await phone.page.waitForFunction((dark) => {
+      let url = '';
+      const map = window.__chargerMapTest.map;
+      map.eachLayer((layer) => { if (layer._url) url = layer._url; });
+      const pane = document.querySelector('.leaflet-tile-pane');
+      const filter = pane ? getComputedStyle(pane).filter : '';
+      const marker = document.querySelector('.leaflet-marker-pane');
+      const markerFilter = marker ? getComputedStyle(marker).filter : 'none';
+      return url.includes('tile.openstreetmap.org') && filter.includes('invert') === dark && markerFilter === 'none';
+    }, { timeout: 8000 }, value === 'dark');
+    return phone.page.evaluate(() => {
+      const probe = document.createElement('div');
+      probe.className = 'badge';
+      document.body.appendChild(probe);
+      const shadow = getComputedStyle(probe).boxShadow;
+      probe.remove();
+      let url = '';
+      let attr = '';
+      window.__chargerMapTest.map.eachLayer((layer) => {
+        if (layer._url) url = layer._url;
+        if (layer.options && layer.options.attribution) attr = layer.options.attribution;
+      });
+      const pane = document.querySelector('.leaflet-tile-pane');
+      const mapBox = document.getElementById('map').getBoundingClientRect();
+      return {
+        url,
+        attr,
+        filter: pane ? getComputedStyle(pane).filter : '',
+        border: getComputedStyle(document.documentElement).getPropertyValue('--border').trim(),
+        shadow,
+        ratio: Math.round((mapBox.height / window.innerHeight) * 1000) / 1000
+      };
+    });
+  }
+  const darkSnap = await schemeSnapshot('dark');
+  check('dark scheme keeps OpenStreetMap tiles', darkSnap.url.includes('tile.openstreetmap.org') && !darkSnap.url.includes('cartocdn'), darkSnap.url);
+  check('dark tile pane is inverted', darkSnap.filter.includes('invert'), darkSnap.filter);
+  check('dark attribution stays OpenStreetMap', darkSnap.attr === '&copy; OpenStreetMap · Open Charge Map · OSRM', darkSnap.attr);
+  check('dark control border meets the night palette', darkSnap.border.toLowerCase() === '#8aa0b8', darkSnap.border);
+  check('dark pin outline adds a light ring', darkSnap.shadow.includes('244, 247, 251') || darkSnap.shadow.includes('#f4f7fb'), darkSnap.shadow);
+  check('dark scheme keeps the map at three quarters', darkSnap.ratio >= 0.73 && darkSnap.ratio <= 0.77, JSON.stringify(darkSnap));
+  const lightSnap = await schemeSnapshot('light');
+  check('light scheme keeps OpenStreetMap tiles', lightSnap.url.includes('tile.openstreetmap.org') && !lightSnap.url.includes('cartocdn'), lightSnap.url);
+  check('light tile pane is not filtered', lightSnap.filter === 'none', lightSnap.filter);
+  check('light attribution stays the original line', lightSnap.attr === '&copy; OpenStreetMap · Open Charge Map · OSRM', lightSnap.attr);
+  check('light border colour is unchanged', lightSnap.border.toLowerCase() === '#3a4a5f', lightSnap.border);
+  check('light pin shadow has no night ring', !lightSnap.shadow.includes('244, 247, 251'), lightSnap.shadow);
   await phone.page.close();
 } finally {
   await browser.close();
