@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-title" content="EV Trailer">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1419">
 <meta name="theme-color" content="#1a2332">
 <title>EV Trailer</title>
 <link rel="manifest" href="manifest.json">
@@ -199,6 +200,23 @@ button:disabled{opacity:.55;cursor:wait}
 .stall-list li{border:2px solid var(--border);border-radius:10px;padding:.45rem .55rem;margin:.35rem 0;background:#121821}
 #stall-json{width:100%;min-height:140px;background:#0f1419;color:var(--text);border:2px solid var(--border);border-radius:10px;padding:.55rem}
 #below{padding-bottom:calc(env(safe-area-inset-bottom) + .75rem)}
+@media (prefers-reduced-motion: reduce){
+  button:active{transform:none}
+}
+@media (prefers-color-scheme: dark){
+  :root{--border:#8aa0b8;color-scheme:dark}
+  #map{background:#0e1114}
+  ::placeholder{color:#b7c2d0;opacity:1}
+  :focus-visible{outline:3px solid #ffe08a;outline-offset:2px;box-shadow:0 0 0 2px #0b0f14}
+  .badge{box-shadow:0 0 0 2px #f4f7fb, 0 2px 6px rgba(0,0,0,.55)}
+  .badge.badge-dot::before{box-shadow:0 0 0 2px #f4f7fb, 0 1px 3px rgba(0,0,0,.55)}
+  .trip-stop-n{box-shadow:0 0 0 2px #f4f7fb, 0 1px 4px rgba(0,0,0,.5)}
+  .marker-cluster-small,.marker-cluster-medium,.marker-cluster-large{box-shadow:0 0 0 2px #f4f7fb, 0 0 0 4px #111}
+  .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9)}
+  .leaflet-popup-content-wrapper,.leaflet-popup-tip{box-shadow:0 0 0 2px #d0dbe6, 0 8px 28px rgba(0,0,0,.55)}
+  .popup-links a.streetview,.popup-links button.streetview,.popup-links button.directions,.google-legs a,.popup-links a.apple,.popup-links button.tesla{border-color:#d0dbe6}
+  .leaflet-container a.popup-address,.leaflet-container a.popup-address:hover,.leaflet-container a.popup-address:visited{color:#f4f7fb}
+}
 
 </style>
 </head>
@@ -1509,7 +1527,13 @@ function armLongPress(){
   root.addEventListener('mouseleave', cancel);
 }
 function initMap(){
-  map=L.map('map',{zoomControl:true}).setView([48,-96],4);
+  const mapOpts={zoomControl:true};
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    mapOpts.zoomAnimation=false;
+    mapOpts.fadeAnimation=false;
+    mapOpts.markerZoomAnimation=false;
+  }
+  map=L.map('map',mapOpts).setView([48,-96],4);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19, attribution:'&copy; OpenStreetMap · Open Charge Map · OSRM'}).addTo(map);
   markersLayer=L.markerClusterGroup({
     showCoverageOnHover:false, maxClusterRadius:60, spiderfyOnMaxZoom:true, disableClusteringAtZoom:12, chunkedLoading:true,

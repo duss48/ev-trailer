@@ -2,7 +2,7 @@
    Strategy: cache-first, then refresh in the background (stale-while-revalidate).
    display stays browser in manifest.json so iOS does not open as a standalone app.
 */
-const CACHE = 'ev-trailer-v3';
+const CACHE = 'ev-trailer-v4';
 const PRECACHE = [
   './',
   './index.html',
